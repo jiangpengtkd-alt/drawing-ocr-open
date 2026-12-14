@@ -1,0 +1,2 @@
+"""Core drawing inspection package."""
+

@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ViewAro Drawing Inspector</title>
+    <link rel="stylesheet" href="/ui/styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div>
+        <h1>ViewAro Drawing Inspector</h1>
+        <p>图纸 OCR 试用工作台：识别尺寸、生成局部截图、人工复核并导出结果</p>
+      </div>
+      <div class="header-actions">
+        <a class="secondary-link" href="/docs" target="_blank" rel="noreferrer">API 文档</a>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="upload-panel" aria-labelledby="upload-title">
+        <div class="section-heading">
+          <h2 id="upload-title">上传图纸</h2>
+          <span id="job-status" class="status-pill">未开始</span>
+        </div>
+
+        <form id="drawing-upload-form" class="upload-form">
+          <label class="field">
+            <span>PDF / 图片</span>
+            <input id="drawing-file" name="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.bmp,.tif,.tiff" required />
+          </label>
+          <label class="field">
+            <span>项目 ID</span>
+            <input id="project-id" name="project_id" type="text" placeholder="viewaro-project-1" />
+          </label>
+          <label class="field">
+            <span>客户 ID</span>
+            <input id="customer-id" name="customer_id" type="text" placeholder="customer-1" />
+          </label>
+          <button id="upload-button" class="primary-button" type="submit">上传并识别</button>
+        </form>
+
+        <div class="job-summary" aria-live="polite">
+          <dl>
+            <div>
+              <dt>任务</dt>
+              <dd id="job-id">-</dd>
+            </div>
+            <div>
+              <dt>图号</dt>
+              <dd id="drawing-no">-</dd>
+            </div>
+            <div>
+              <dt>页数</dt>
+              <dd id="page-count">-</dd>
+            </div>
+            <div>
+              <dt>项目数</dt>
+              <dd id="item-count">-</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div id="message-box" class="message-box" role="status"></div>
+      </section>
+
+      <section class="items-panel" aria-labelledby="items-title">
+        <div class="section-heading">
+          <div>
+            <h2 id="items-title">检验项目</h2>
+            <p id="items-subtitle">上传图纸后显示 OCR 识别和尺寸解析结果。</p>
+          </div>
+          <div class="toolbar">
+            <input id="item-filter" type="search" placeholder="筛选标注、类型、状态" aria-label="筛选检验项目" />
+            <button id="refresh-items" class="secondary-button" type="button">刷新</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table id="inspection-items-table">
+            <thead>
+              <tr>
+                <th>序号</th>
+                <th>原始标注</th>
+                <th>类型</th>
+                <th>修饰</th>
+                <th>数量</th>
+                <th>公差来源</th>
+                <th>置信度</th>
+                <th>下限</th>
+                <th>上限</th>
+                <th>状态</th>
+              </tr>
+            </thead>
+            <tbody id="items-body">
+              <tr>
+                <td colspan="10" class="empty-cell">暂无检验项目</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <aside class="review-panel" aria-labelledby="review-title">
+        <div class="section-heading">
+          <h2 id="review-title">人工确认</h2>
+          <span id="selected-item-id" class="status-pill">未选择</span>
+        </div>
+
+        <div id="crop-preview" class="crop-preview">
+          <span>选择一条检验项目查看局部截图</span>
+        </div>
+
+        <dl class="review-meta">
+          <div>
+            <dt>规范文本</dt>
+            <dd id="review-normalized-text">-</dd>
+          </div>
+          <div>
+            <dt>OCR 置信度</dt>
+            <dd id="review-ocr-confidence">-</dd>
+          </div>
+          <div>
+            <dt>解析置信度</dt>
+            <dd id="review-parse-confidence">-</dd>
+          </div>
+          <div>
+            <dt>截图路径</dt>
+            <dd id="review-crop-path">-</dd>
+          </div>
+        </dl>
+
+        <form id="review-form" class="review-form">
+          <label class="field">
+            <span>原始标注</span>
+            <input id="review-raw-text" name="raw_text" type="text" disabled />
+          </label>
+          <label class="field">
+            <span>检验项目名称</span>
+            <input id="review-name" name="inspection_name" type="text" disabled />
+          </label>
+          <div class="two-col">
+            <label class="field">
+              <span>下限</span>
+              <input id="review-lower" name="lower_limit" type="number" step="0.000001" disabled />
+            </label>
+            <label class="field">
+              <span>上限</span>
+              <input id="review-upper" name="upper_limit" type="number" step="0.000001" disabled />
+            </label>
+          </div>
+          <div class="two-col">
+            <label class="field">
+              <span>等级</span>
+              <select id="review-level" name="inspection_level" disabled>
+                <option value="important">重点</option>
+                <option value="process">过程</option>
+                <option value="reference">参考</option>
+                <option value="appearance">外观</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>确认状态</span>
+              <select id="review-status" name="review_status" disabled>
+                <option value="pending">待确认</option>
+                <option value="confirmed">已确认</option>
+                <option value="ignored">忽略</option>
+              </select>
+            </label>
+          </div>
+          <label class="field">
+            <span>检具</span>
+            <input id="review-gauge" name="gauge" type="text" disabled />
+          </label>
+          <label class="field">
+            <span>备注</span>
+            <textarea id="review-comment" name="review_comment" rows="3" disabled></textarea>
+          </label>
+          <div class="review-actions">
+            <button id="save-item" class="primary-button" type="submit" disabled>保存项目</button>
+            <button id="confirm-item" class="secondary-button" type="button" disabled>确认</button>
+          </div>
+        </form>
+
+        <div class="plan-actions">
+          <button id="create-plan" class="secondary-button" type="button" disabled>保存检验计划</button>
+          <button id="export-excel" class="secondary-button" type="button" disabled>导出 Excel</button>
+          <button id="export-json" class="secondary-button" type="button" disabled>导出 JSON</button>
+          <button id="export-annotation-pdf" class="secondary-button" type="button" disabled>导出气泡图 PDF</button>
+          <button id="export-annotation-zip" class="secondary-button" type="button" disabled>导出气泡图 ZIP</button>
+        </div>
+      </aside>
+    </main>
+
+    <script src="/ui/app.js" defer></script>
+  </body>
+</html>
